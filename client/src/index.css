@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+:root {
+  --green: #1A7A4A;
+  --green-light: #24A362;
+  --green-pale: #E6F5ED;
+  --gold: #D4A017;
+  --gold-light: #FFF8E1;
+  --dark: #0F1C14;
+  --mid: #3A5242;
+  --grey: #7A8C82;
+  --line: #D6E8DC;
+  --white: #FFFFFF;
+  --bg: #F4FAF6;
+  --danger: #C0392B;
+  --danger-light: #FDECEA;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(15,28,20,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+button { cursor: pointer; font-family: inherit; }
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
