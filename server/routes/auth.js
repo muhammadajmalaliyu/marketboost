@@ -7,19 +7,46 @@ const signToken = (id, role) =>
   jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
 // ── Utility: send OTP (SMS via Twilio or log to console in dev) ──
-async function sendOTP(phone, otp) {
-  if (process.env.TWILIO_ACCOUNT_SID && process.env.NODE_ENV === 'production') {
-    const twilio = require('twilio')(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
-    await twilio.messages.create({
-      body: `Your MarketBoost verification code is: ${otp}. Valid for 10 minutes.`,
-      from: process.env.TWILIO_PHONE_NUMBER,
-      to: phone
+async function sendOTP(phone, otp){
+  //formatphone number for termii
+  let formattedPhone = phone.replace(/^0/, '234');
+  if (!formattedPhone.startsWith('234') && !formattedPhone.startsWith('+')) {
+    formattedPhone = '234' + formattedPhone;
+  }
+  formattedPhone = formattedPhone.replace('+', '');
+
+  if (process.env.TERMII_API_KEY && process.env.NODE_ENV === 'production') {
+    const response = await fetch('https://v3.api.termii.com/api/sms/send', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        to: formattedPhone,
+        from: 'MarketBst',
+        sms: `Your MarketBoost verification code is: ${otp}. Valid for 10 minutes. Do not share this code.`,
+        type: 'plain',
+        channel: 'generic',
+        api_key: process.env.TERMII_API_KEY
+      })
     });
+    const result = await response.json();
+    console.log('Termii SMS result:', result);
   } else {
-    // Dev mode — log to console
-    console.log(`\n📱 OTP for ${phone}: ${otp}\n`);
+    console.log(`\n OTP for ${phone}: ${otp}\n`);
   }
 }
+// async function sendOTP(phone, otp) {
+//   if (process.env.TWILIO_ACCOUNT_SID && process.env.NODE_ENV === 'production') {
+//     const twilio = require('twilio')(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+//     await twilio.messages.create({
+//       body: `Your MarketBoost verification code is: ${otp}. Valid for 10 minutes.`,
+//       from: process.env.TWILIO_PHONE_NUMBER,
+//       to: phone
+//     });
+//   } else {
+//     // Dev mode — log to console
+//     console.log(`\n📱 OTP for ${phone}: ${otp}\n`);
+//   }
+// }
 
 // ════════════════════════════════════
 // ADMIN AUTH
