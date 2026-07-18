@@ -1,0 +1,20 @@
+TWILIO_ACCOUNT_SID=AC7259e20ee9c0a5127d43fc80a14172c8
+TWILIO_AUTH_TOKEN=--------------------------------
+
+
+
+const accountSid = 'AC7259e20ee9c0a5127d43fc80a14172c8';
+const authToken = 'bbd74006df1cd3f765128e3ddfa9444b';
+const client = require('twilio')(accountSid, authToken);
+
+client.verify.v2.services("VA5cc3373c49d980f7c6a3ca67ac6b8b73")
+      .verifications
+      .create({to: '+23407038246059', channel: 'sms'})
+      .then(verification => console.log(verification.sid));
+
+
+    tlv_Hn4rlapWW6cTRqdHB5sWSkIwSNepn-VSBab_mQ08blk
+
+
+
+
