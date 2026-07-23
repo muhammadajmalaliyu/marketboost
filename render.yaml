@@ -20,6 +20,6 @@ services:
         sync: false
       - key: ADMIN_SETUP_KEY
         sync: false
-      - key: TERMII_API_KEY
+      - key: TERMII_API_KEY 
         sync: false
 

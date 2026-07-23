@@ -86,6 +86,20 @@ export default function AdminTraderDetail() {
     setSaving(false);
   };
 
+  const deleteTrader = async () => {
+    if (
+      !window.confirm("Permanently delete this trader? This cannot be undone.")
+    )
+      return;
+    try {
+      await api.delete("/admin/traders/" + id);
+      toast.success("Trader deleted");
+      nav("/admin/traders");
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Failed");
+    }
+  };
+
   if (loading) return <Spinner />;
   if (!data)
     return (
@@ -113,14 +127,11 @@ export default function AdminTraderDetail() {
           cursor: "pointer",
           marginBottom: 14,
           padding: 0,
-          display: "flex",
-          alignItems: "center",
-          gap: 4,
         }}
       >
         ← Back to Traders
       </button>
-      {/* Trader header */}
+
       <Card>
         <div
           style={{
@@ -150,8 +161,14 @@ export default function AdminTraderDetail() {
           ["📍 Address", trader.address || "—"],
           ["🏪 Market", trader.market || "—"],
           ["🛒 Trade", trader.tradeType || "—"],
+          ["🪪 ID Type", trader.idType || "NIN"],
+          [
+            "🔐 NIN/BVN",
+            trader.ninBvn
+              ? `${trader.idType}: ${trader.ninBvn}`
+              : "— Not provided",
+          ],
           ["📅 Joined", new Date(trader.createdAt).toLocaleDateString("en-NG")],
-          ["✅ Verified", trader.isVerified ? "Yes" : "No"],
           ["💳 Loan Cycles", loans.length],
         ].map(([label, val]) => (
           <div
@@ -165,10 +182,15 @@ export default function AdminTraderDetail() {
             }}
           >
             <span style={{ color: "#7A8C82" }}>{label}</span>
-            <span style={{ fontWeight: 500 }}>{String(val)}</span>
+            <span
+              style={{ fontWeight: 500, textAlign: "right", maxWidth: "60%" }}
+            >
+              {String(val)}
+            </span>
           </div>
         ))}
       </Card>
+
       {/* Status controls */}
       {trader.status === "pending" && (
         <Card style={{ background: "#FFF8E1", borderColor: "#D4A017" }}>
@@ -187,8 +209,16 @@ export default function AdminTraderDetail() {
           </div>
         </Card>
       )}
+
       {trader.status === "active" && (
-        <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 10,
+            marginBottom: 14,
+            flexWrap: "wrap",
+          }}
+        >
           {!activeLoan && (
             <Btn sm onClick={() => setShowLoan(!showLoan)}>
               💰 Give Loan
@@ -199,42 +229,28 @@ export default function AdminTraderDetail() {
           </Btn>
         </div>
       )}
+
       {trader.status === "suspended" && (
-        <div style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
           <Btn sm onClick={() => updateStatus("active")}>
             ♻️ Reinstate
           </Btn>
+          {loans.length === 0 && (
+            <Btn sm variant="danger" onClick={deleteTrader}>
+              🗑 Delete
+            </Btn>
+          )}
         </div>
       )}
-      //Delete a trader permanently
-      {loans.length === 0 && (
-        <button
-          onClick={async () => {
-            if (
-              !window.confirm(
-                "Permanently delete this trader? This cannot be undone.",
-              )
-            )
-              return;
-            await api.delete("/admin/traders/" + id);
-            nav("/admin/traders");
-          }}
-          style={{
-            background: "#c0392b",
-            color: "#fff",
-            border: "none",
-            order: "8px",
-            padding: "10px 18px",
-            fontFamily: "inherit",
-            fontWeight: "600",
-            cursor: "pointer",
-            marginTop: "10px",
-            width: "100%",
-          }}
-        >
-          Delete Trader
-        </button>
+
+      {loans.length === 0 && trader.status === "pending" && (
+        <div style={{ marginBottom: 14 }}>
+          <Btn sm variant="danger" onClick={deleteTrader}>
+            🗑 Delete Test Account
+          </Btn>
+        </div>
       )}
+
       {/* New Loan Form */}
       {showLoan && (
         <Card style={{ border: "2px solid #1A7A4A", marginBottom: 14 }}>
@@ -290,6 +306,7 @@ export default function AdminTraderDetail() {
           </div>
         </Card>
       )}
+
       {/* Active Loan */}
       {activeLoan && (
         <Card>
@@ -332,8 +349,6 @@ export default function AdminTraderDetail() {
           >
             {activeLoan.progressPercent}% complete
           </div>
-
-          {/* Record payment */}
           <div style={{ borderTop: "1px solid #D6E8DC", paddingTop: 14 }}>
             <div
               style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: 10 }}
@@ -374,6 +389,7 @@ export default function AdminTraderDetail() {
           </div>
         </Card>
       )}
+
       {/* Loan History */}
       {loans
         .filter((l) => l.status !== "active")
