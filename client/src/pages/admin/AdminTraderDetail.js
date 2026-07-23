@@ -265,7 +265,7 @@ export default function AdminTraderDetail() {
             <option value="10000">₦10,000</option>
             <option value="20000">₦20,000</option>
             <option value="30000">₦30,000</option>
-            <option value="50000">₦50,000</option>
+            <option value="40000">₦40,000</option>
           </Select>
           <Input
             label="Daily Repayment (₦)"
