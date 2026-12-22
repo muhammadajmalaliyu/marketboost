@@ -1,5 +1,5 @@
 
-# MarketBoost – Empowering Market Women
+# MarketBoost – Empowering Petty Traders
 
 **Supporting small businesses with accessible working capital and sustainable growth opportunities.**
 
